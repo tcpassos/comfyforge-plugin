@@ -38,7 +38,7 @@ back. Without arthouse, it tells you the pod is up.
   /plugin install runpod@runpod
   ```
   then sign in with `/mcp`. In other agents, add Runpod's hosted MCP server
-  (`https://mcp.getrunpod.io`) or run it locally; see
+  (`https://mcp.runpod.io/`) or run it locally; see
   [runpod/runpod-mcp](https://github.com/runpod/runpod-mcp).
 - A Runpod secret named `comfyui_token` (a random string of at least 20 characters of
   `A-Z a-z 0-9 _ -`). The pod's ComfyUI only answers requests that carry it. The agent
@@ -55,10 +55,28 @@ back. Without arthouse, it tells you the pod is up.
 /plugin install comfyforge@comfyforge
 ```
 
-**Cursor**: add this repository as a plugin marketplace (`.cursor-plugin/`).
+**Grok Build**
 
-**Codex and other agents that read `.agents/skills`**: clone this repository and point
-the agent at it, or copy `skills/deploy-comfyui/` into the agent's skills folder.
+```
+grok plugin install tcpassos/comfyforge-plugin --trust
+grok plugin enable comfyforge
+grok mcp add --transport http runpod https://mcp.runpod.io/
+```
+
+Start a new Grok session, open `/mcps`, select `runpod` and press `i` to sign in to Runpod.
+
+**Codex, Cursor, Gemini CLI and other agents**: install the skill with
+[skills](https://www.npmjs.com/package/skills), naming your agent with `-a` (or leave it
+out to pick from a list):
+
+```
+npx skills add tcpassos/comfyforge-plugin --skill deploy-comfyui -g -y -a codex
+```
+
+Cursor can also add this repository as a plugin marketplace (`.cursor-plugin/`).
+
+Step-by-step instructions for each agent, Runpod included, are at
+[comfyforge.app/agent](https://comfyforge.app/agent).
 
 ## Versions
 
