@@ -135,8 +135,8 @@ the GPU is gone, tell the user and offer to create a new pod; do not delete the 
 ### The pod's token
 
 The image's port 8188 answers only requests that carry its token; without it, every
-call gets HTTP 401. Before the first create, make sure the user has a Runpod secret
-named `comfyui_token`:
+call gets HTTP 401 (a sign-in page in a browser). Before the first create, make sure
+the user has a Runpod secret named `comfyui_token`:
 
 - With arthouse's tools present, read `comfyui_auth` in `check_environment`. `set`
   means the user set this up before: arthouse holds the token in
@@ -183,9 +183,11 @@ normal. Report the cause you found; do not guess.
 Then tell the user:
 
 - the pod id and name, the GPU, and the price per hour that is now running
-- the ComfyUI address. To open it in a browser the user adds `?token=<their token>`
-  once; the browser remembers it. Say so; do not print the token yourself. With
-  `COMFYUI_AUTH_MODE=off`, say that the address is public while the pod is on
+- the ComfyUI address. In a browser it shows a sign-in page where the user types
+  their token (the `comfyui_token` secret) once; the browser remembers it. Opening the
+  address with `?token=<their token>` also works. Say so; do not print the token
+  yourself. With `COMFYUI_AUTH_MODE=off`, say that the address is public while the pod
+  is on
 - what to do next: with arthouse, ask for an image
 
 ## 7. Add a model to a running pod
