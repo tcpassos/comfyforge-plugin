@@ -1,0 +1,11 @@
+{
+  "name": "comfyforge",
+  "owner": { "name": "Tiago Passos" },
+  "plugins": [
+    {
+      "name": "comfyforge",
+      "source": "./",
+      "description": "Bring up a ComfyUI on a cloud GPU with the models it needs, and put it away afterwards."
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Catalog script
+        run: node --test tests/*.test.mjs
+        env:
+          CHECK_LIVE_CATALOG: "1"
+      - name: comfyforge CLI flags the skill uses
+        run: ./scripts/check-cli-flags.sh
