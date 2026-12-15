@@ -18,7 +18,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // The arthouse version this plugin was last checked against. Bump it with the plugin.
-export const DEFAULT_REF = "v0.13.0";
+export const DEFAULT_REF = "v0.14.0";
 const SUPPORTED_SCHEMA = 1;
 
 export function catalogUrl(ref) {
