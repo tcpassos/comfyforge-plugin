@@ -166,7 +166,7 @@ client has no local arthouse, or they want its install tools on the pod's disk),
 the pod from the chat image with its chat turned off. Everything else in steps 4 to 8
 holds, with these differences (the address is on port 8080, not 8188):
 
-- image `tcpassos/comfyui-cloud-chat:latest` (0.19 or newer: older images have no
+- image `tcpassos/comfyui-cloud-chat:0.19.0` (or newer: older images have no
   `CHAT=off`, and their arthouse refuses outside clients). If you set `ARTHOUSE_REF`,
   it must be v0.19.0 or newer. CUDA floor 13.0; add 10 GB to the container disk for the larger image
 - env `CONFIG_URL` as above, `CHAT=off`, and `ARTHOUSE_HTTP_TOKEN` = the literal text

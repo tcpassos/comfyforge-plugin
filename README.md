@@ -29,6 +29,10 @@ With [arthouse](https://github.com/tcpassos/arthouse) installed too, the agent h
 pod's address to arthouse and renders a test image, so "ready" means an image came
 back. Without arthouse, it tells you the pod is up.
 
+Asked for arthouse on the pod (for a client with no local arthouse), it creates the pod
+from the chat image with its chat off (`CHAT=off`), and arthouse answers at the pod's
+`/mcp` with a token.
+
 ## What you need
 
 - Node.js 18 or newer (for `npx comfyforge` and the catalog script).
