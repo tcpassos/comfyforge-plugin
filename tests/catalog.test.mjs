@@ -60,6 +60,15 @@ test("listPackages names variants", () => {
   assert.deepEqual(listPackages(data)[1].variants.map((v) => v.name), ["small"]);
 });
 
+test("listPackages keeps works_on only on extras", () => {
+  const listed = listPackages({ packages: [
+    { name: "m", title: "M", requirements: {} },
+    { name: "x", title: "X", works_on: "video", requirements: {} },
+  ] });
+  assert.equal("works_on" in listed[0], false);
+  assert.equal(listed[1].works_on, "video");
+});
+
 test("the pinned arthouse catalog loads and every package builds", { skip: !process.env.CHECK_LIVE_CATALOG }, async () => {
   const live = await loadCatalog();
   for (const p of live.packages) {
