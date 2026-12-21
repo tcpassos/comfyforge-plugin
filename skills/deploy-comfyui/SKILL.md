@@ -58,7 +58,9 @@ node <this skill's folder>/catalog.mjs --list
 
 Settle with the user which package or packages the machine is for (by title and
 description; `status: experimental` means it was not verified end to end), and the
-variant when a package has more than one (the first is the default). Ask one more
+variant when a package has more than one (the first is the default). A package with
+`works_on` is a tool package, not a model: it works on the images or videos a model
+makes, so offer it only beside a model of that kind, never as the machine's only package. Ask one more
 question only if the request leaves it open: anything beyond the defaults, such as
 LoRAs or another model version? For each extra you need its download URL and the
 ComfyUI folder it belongs in (`loras`, `diffusion_models`, `vae`, ...).

@@ -18,7 +18,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // The arthouse version this plugin was last checked against. Bump it with the plugin.
-export const DEFAULT_REF = "v0.17.0";
+export const DEFAULT_REF = "v0.18.1";
 const SUPPORTED_SCHEMA = 1;
 
 export function catalogUrl(ref) {
@@ -49,6 +49,8 @@ export function listPackages(data) {
     title: p.title,
     description: p.description,
     status: p.status,
+    // Set on an extra ("image" or "video"): a tool for what models make, never a model.
+    ...(p.works_on ? { works_on: p.works_on } : {}),
     requirements: p.requirements,
     variants: (p.variants || []).map((v) => ({ name: v.name, requirements: v.requirements })),
   }));
