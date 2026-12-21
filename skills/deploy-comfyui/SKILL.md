@@ -158,6 +158,33 @@ If the user would rather not have a token, a pod with env `COMFYUI_AUTH_MODE=off
 needs none, but then anyone who has its address can run code on it. Create one only
 when the user says so after you have said that.
 
+### arthouse on the pod instead
+
+The path above leaves arthouse on the user's computer, talking to the pod's ComfyUI.
+When the user asks for arthouse to run on the pod itself (for example, their MCP
+client has no local arthouse, or they want its install tools on the pod's disk), create
+the pod from the chat image with its chat turned off. Everything else in steps 4 to 8
+holds, with these differences (the address is on port 8080, not 8188):
+
+- image `tcpassos/comfyui-cloud-chat:latest` (0.19 or newer: older images have no
+  `CHAT=off`, and their arthouse refuses outside clients). If you set `ARTHOUSE_REF`,
+  it must be v0.19.0 or newer. CUDA floor 13.0; add 10 GB to the container disk for the larger image
+- env `CONFIG_URL` as above, `CHAT=off`, and `ARTHOUSE_HTTP_TOKEN` = the literal text
+  `{{ RUNPOD_SECRET_arthouse_token }}`. No `COMFYUI_TOKEN`: port 8188 is not exposed
+- port `8080/http` only
+- the secret: as for `comfyui_token`, the user creates a Runpod secret named
+  `arthouse_token` (24 or more random characters) in their own tools, never in chat.
+  A missing secret stops the pod at boot. The token gives full use of the pod,
+  including installing custom nodes: say so once
+- waiting: `https://<pod id>-8080.proxy.runpod.net/health` answers `200` without the
+  token once ComfyUI is up
+- hand over: the user adds a remote MCP server (streamable HTTP) to their client at
+  `https://<pod id>-8080.proxy.runpod.net/mcp` with the header
+  `Authorization: Bearer <their arthouse_token>`, and restarts the client. You do not
+  edit their configuration with the token in it. Once it is connected, its
+  `check_environment` and a test `render` prove the pod, as in step 6. Do not call
+  `connect` on a local arthouse for this pod: the pod's arthouse already has its ComfyUI
+
 ## 6. Wait for it, then hand over
 
 The pod's address is `https://<pod id>-8188.proxy.runpod.net`. A pod that reports
