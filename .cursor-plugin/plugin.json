@@ -1,6 +1,6 @@
 {
   "name": "comfyforge",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Bring up a ComfyUI on a cloud GPU with the models it needs: pick models from a catalog, build and publish the config with comfyforge, create the pod with Runpod's tools, and put it away afterwards.",
   "author": {
     "name": "Tiago Passos"
