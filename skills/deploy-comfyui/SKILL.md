@@ -77,12 +77,12 @@ npx --yes comfyforge@1 init --no-interactive --from <work dir>/base.json -o <wor
 npx --yes comfyforge@1 publish <work dir>/config.json --json
 ```
 
-The first command prints `requirements`: `min_vram_gb`, `container_disk_gb` and
-`volume_gb`, already combined across packages. With no extras, publish `base.json` as
-it is. Keep the `url` and `expiresAt` from the publish output; the URL is what the pod
-installs from. The link expires (30 days by default): a pod whose volume already
-holds the config keeps booting after that, but a new pod or a wiped volume needs a
-new link, so tell the user the date.
+The first command prints `requirements`: `min_vram_gb`, `container_disk_gb`,
+`volume_gb` and, for some packages, `min_ram_gb`, already combined across packages.
+With no extras, publish `base.json` as it is. Keep the `url` and `expiresAt` from the
+publish output; the URL is what the pod installs from. The link expires (30 days by
+default): a pod whose volume already holds the config keeps booting after that, but a
+new pod or a wiped volume needs a new link, so tell the user the date.
 
 - Never put a token in a model URL. `publish` refuses a config that embeds one; do not
   pass `--allow-secrets`. A gated or private model (Hugging Face terms to accept, a
@@ -102,9 +102,15 @@ read **both** (`SECURE` and `COMMUNITY`), each with CUDA 13.0 as the floor (see
 cloud you would create in.
 
 Pick the cheapest GPU in stock, across both clouds, with at least `min_vram_gb` of
-VRAM. That number is a size the model was verified to run on, so a card of exactly
-that size is fine. Offer one step up as the alternative. If no GPU that fits has
-CUDA 13 stock in either cloud, tell the user and stop.
+VRAM. When `requirements` has `min_ram_gb`, the machine also needs that much system RAM,
+whatever the card: those models keep in RAM what the card has no room for, and can fail
+with less. Read it with the stock (`minMemory` in Runpod's API) and accept 31 for 32,
+which is how some 32 GB machines are listed. The figure belongs to the machine on offer,
+not to the GPU, so ask for the same floor when you create, if your tool has a field for
+it. If you cannot read the RAM, say so to the user with the price. Both numbers are the
+smallest the model was verified to run on, not the fastest: with more VRAM it renders
+faster, so offer one step up as the alternative. If no GPU that fits has CUDA 13 stock in
+either cloud, tell the user and stop.
 
 Then show the user, in one message: the GPU and its cloud, its price per hour, the two
 disk sizes, the data center when the read gives one, and their account balance.
@@ -130,6 +136,7 @@ price you read and go ahead.
   through you. See "The pod's token" below
 - port `8188/http` only
 - container disk and a persistent volume at `/workspace`, sized from step 3
+- the RAM floor of step 4, when there is one and the tool takes it
 
 **Start** a stopped pod with the start action instead. If the start is refused because
 the GPU is gone, tell the user and offer to create a new pod; do not delete the old one.
