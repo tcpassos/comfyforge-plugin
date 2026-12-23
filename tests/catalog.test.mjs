@@ -50,6 +50,13 @@ test("merge joins configs without repeats and sizes the machine", () => {
   assert.deepEqual(requirements, { min_vram_gb: 12, container_disk_gb: 25, volume_gb: 50 });
 });
 
+test("merge asks for the most RAM any package needs, and only when one says so", () => {
+  const video = structuredClone(pick(data, "b:small"));
+  video.requirements.min_ram_gb = 32;
+  assert.equal(merge([pick(data, "a"), video]).requirements.min_ram_gb, 32);
+  assert.ok(!("min_ram_gb" in merge([pick(data, "a")]).requirements));
+});
+
 test("merge refuses one node pinned at two refs", () => {
   const other = structuredClone(pick(data, "b:small"));
   other.config.nodes[0].ref = "2";

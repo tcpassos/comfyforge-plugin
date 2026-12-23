@@ -137,9 +137,12 @@ export function merge(picks) {
     }
   }
   const req = picks.map((p) => p.requirements || {});
+  const ram = Math.max(0, ...req.map((r) => r.min_ram_gb || 0));
   // Files two packages share are counted twice: the volume comes out a little large.
   const requirements = {
     min_vram_gb: Math.max(0, ...req.map((r) => r.min_vram_gb || 0)),
+    // System RAM, only on packages that keep part of the model there on a small card.
+    ...(ram > 0 ? { min_ram_gb: ram } : {}),
     container_disk_gb: Math.max(0, ...req.map((r) => r.container_disk_gb || 0)),
     volume_gb: req.reduce((sum, r) => sum + (r.volume_gb || 0), 0),
   };
