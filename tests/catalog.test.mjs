@@ -50,11 +50,15 @@ test("merge joins configs without repeats and sizes the machine", () => {
   assert.deepEqual(requirements, { min_vram_gb: 12, container_disk_gb: 25, volume_gb: 50 });
 });
 
-test("merge asks for the most RAM any package needs, and only when one says so", () => {
-  const video = structuredClone(pick(data, "b:small"));
-  video.requirements.min_ram_gb = 32;
-  assert.equal(merge([pick(data, "a"), video]).requirements.min_ram_gb, 32);
-  assert.ok(!("min_ram_gb" in merge([pick(data, "a")]).requirements));
+test("merge gives the RAM for each card, and only when a package was measured", () => {
+  const small = pick(data, "b"), plain = pick(data, "a"), other = pick(data, "b");
+  small.requirements = { ...small.requirements, min_vram_gb: 8, ran_on: [{ vram_gb: 8, ram_gb: 32 }, { vram_gb: 24, ram_gb: 16 }] };
+  other.requirements = { ...other.requirements, min_vram_gb: 12, ran_on: [{ vram_gb: 12, ram_gb: 24 }] };
+  plain.requirements = { ...plain.requirements, min_vram_gb: 16 };
+  assert.deepEqual(merge([small]).requirements.ran_on, small.requirements.ran_on);
+  assert.deepEqual(merge([plain, small]).requirements.ran_on, [{ vram_gb: 16, ram_gb: 32 }, { vram_gb: 24, ram_gb: 16 }]);
+  assert.deepEqual(merge([small, other]).requirements.ran_on, [{ vram_gb: 12, ram_gb: 32 }, { vram_gb: 24, ram_gb: 24 }]);
+  assert.ok(!("ran_on" in merge([plain]).requirements));
 });
 
 test("merge refuses one node pinned at two refs", () => {

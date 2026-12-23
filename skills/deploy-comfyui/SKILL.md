@@ -78,7 +78,7 @@ npx --yes comfyforge@1 publish <work dir>/config.json --json
 ```
 
 The first command prints `requirements`: `min_vram_gb`, `container_disk_gb`,
-`volume_gb` and, for some packages, `min_ram_gb`, already combined across packages.
+`volume_gb` and, for some packages, `ran_on`, already combined across packages.
 With no extras, publish `base.json` as it is. Keep the `url` and `expiresAt` from the
 publish output; the URL is what the pod installs from. The link expires (30 days by
 default): a pod whose volume already holds the config keeps booting after that, but a
@@ -102,14 +102,17 @@ read **both** (`SECURE` and `COMMUNITY`), each with CUDA 13.0 as the floor (see
 cloud you would create in.
 
 Pick the cheapest GPU in stock, across both clouds, with at least `min_vram_gb` of
-VRAM. When `requirements` has `min_ram_gb`, the machine also needs that much system RAM,
-whatever the card: those models keep in RAM what the card has no room for, and can fail
-with less. Read it with the stock (`minMemory` in Runpod's API) and accept 31 for 32,
+VRAM. When `requirements` has `ran_on`, the system RAM counts too: those models keep in
+RAM what the card has no room for, and can fail with less, so a larger card needs less
+RAM. Take the last row of `ran_on` whose `vram_gb` the card has: its `ram_gb` is the RAM
+the machine needs. Read it with the stock (`minMemory` in Runpod's API) and accept 31 for 32,
 which is how some 32 GB machines are listed. The figure belongs to the machine on offer,
 not to the GPU, so ask for the same floor when you create, if your tool has a field for
-it. If you cannot read the RAM, say so to the user with the price. Both numbers are the
-smallest the model was verified to run on, not the fastest: with more VRAM it renders
-faster, so offer one step up as the alternative. If no GPU that fits has CUDA 13 stock in
+it. If you cannot read the RAM, say so to the user with the price. These are the
+smallest machines the model ran on, not the fastest: with more VRAM it renders
+faster, so offer one step up as the alternative. The rows for larger cards were measured
+with short clips on a bigger machine with its memory limited: when two machines cost
+about the same, take the one with more RAM. If no GPU that fits has CUDA 13 stock in
 either cloud, tell the user and stop.
 
 Then show the user, in one message: the GPU and its cloud, its price per hour, the two
@@ -173,7 +176,7 @@ client has no local arthouse, or they want its install tools on the pod's disk),
 the pod from the chat image with its chat turned off. Everything else in steps 4 to 8
 holds, with these differences (the address is on port 8080, not 8188):
 
-- image `tcpassos/comfyui-cloud-chat:0.21.0` (0.19.0 is the oldest that works: earlier images have no
+- image `tcpassos/comfyui-cloud-chat:0.22.0` (0.19.0 is the oldest that works: earlier images have no
   `CHAT=off`, and their arthouse refuses outside clients). If you set `ARTHOUSE_REF`,
   it must be v0.19.0 or newer. CUDA floor 13.0; add 10 GB to the container disk for the larger image
 - env `CONFIG_URL` as above, `CHAT=off`, and `ARTHOUSE_HTTP_TOKEN` = the literal text

@@ -18,7 +18,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 // The arthouse version this plugin was last checked against. Bump it with the plugin.
-export const DEFAULT_REF = "v0.21.0";
+export const DEFAULT_REF = "v0.22.0";
 const SUPPORTED_SCHEMA = 1;
 
 export function catalogUrl(ref) {
@@ -85,6 +85,17 @@ const workflowKey = (w) => (typeof w === "string" ? w : `${w.url}|${w.filename |
 const asNode = (n) => (typeof n === "string" ? { url: n } : n);
 const nodeKey = (n) => `${n.url}|${n.subdir || ""}`;
 
+/** The machines all of these run on, smallest card first: a larger card needs less RAM,
+ *  since ComfyUI keeps there what the card has no room for. On each card the package that
+ *  needs the most RAM decides. Empty when no package was measured. */
+function ranOn(requirements, minVram) {
+  const measured = requirements.map((r) => r.ran_on || []).filter((m) => m.length > 0);
+  const cards = [...new Set([minVram, ...measured.flat().map((m) => m.vram_gb)])].filter((gb) => gb >= minVram).sort((a, b) => a - b);
+  const ramOn = (gb) => Math.max(...measured.map((ms) => Math.min(...ms.filter((m) => m.vram_gb <= gb).map((m) => m.ram_gb))));
+  return measured.length === 0 ? [] : cards.map((gb) => ({ vram_gb: gb, ram_gb: ramOn(gb) }))
+    .filter((m, i, all) => i === 0 || m.ram_gb < all[i - 1].ram_gb);
+}
+
 /** One config and one machine size for several picks. */
 export function merge(picks) {
   const config = { schemaVersion: 1, nodes: [], models: [] };
@@ -137,12 +148,12 @@ export function merge(picks) {
     }
   }
   const req = picks.map((p) => p.requirements || {});
-  const ram = Math.max(0, ...req.map((r) => r.min_ram_gb || 0));
+  const vram = Math.max(0, ...req.map((r) => r.min_vram_gb || 0));
+  const ran = ranOn(req, vram);
   // Files two packages share are counted twice: the volume comes out a little large.
   const requirements = {
-    min_vram_gb: Math.max(0, ...req.map((r) => r.min_vram_gb || 0)),
-    // System RAM, only on packages that keep part of the model there on a small card.
-    ...(ram > 0 ? { min_ram_gb: ram } : {}),
+    min_vram_gb: vram,
+    ...(ran.length > 0 ? { ran_on: ran } : {}),
     container_disk_gb: Math.max(0, ...req.map((r) => r.container_disk_gb || 0)),
     volume_gb: req.reduce((sum, r) => sum + (r.volume_gb || 0), 0),
   };
