@@ -197,7 +197,7 @@ holds, with these differences (the address is on port 8080, not 8188):
 - a chat of their own instead of an MCP client: `tcpassos/arthouse-chat` runs on their
   computer with Docker and talks to this pod with the same token and an LLM they choose.
   It needs arthouse v0.21.0 or newer on the pod. Point them to
-  <https://github.com/tcpassos/comfyui-docker/tree/master/chat/lite>
+  <https://github.com/tcpassos/arthouse-chat/tree/main/lite>
 
 ## 6. Wait for it, then hand over
 

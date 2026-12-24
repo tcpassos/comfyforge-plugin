@@ -31,7 +31,7 @@ back. Without arthouse, it tells you the pod is up.
 
 Asked for arthouse on the pod (for a client with no local arthouse), it creates the pod
 from the chat image with its chat off (`CHAT=off`), and arthouse answers at the pod's
-`/mcp` with a token. [`arthouse-chat`](https://github.com/tcpassos/comfyui-docker/tree/master/chat/lite)
+`/mcp` with a token. [`arthouse-chat`](https://github.com/tcpassos/arthouse-chat/tree/main/lite)
 is a ready chat for your computer that talks to such a pod.
 
 ## What you need
