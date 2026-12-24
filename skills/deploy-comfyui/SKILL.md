@@ -176,7 +176,7 @@ client has no local arthouse, or they want its install tools on the pod's disk),
 the pod from the chat image with its chat turned off. Everything else in steps 4 to 8
 holds, with these differences (the address is on port 8080, not 8188):
 
-- image `tcpassos/comfyui-cloud-chat:0.24.0` (0.19.0 is the oldest that works: earlier images have no
+- image `tcpassos/comfyui-cloud-chat:0.25.0` (0.19.0 is the oldest that works: earlier images have no
   `CHAT=off`, and their arthouse refuses outside clients). If you set `ARTHOUSE_REF`,
   it must be v0.19.0 or newer. CUDA floor 13.0; add 10 GB to the container disk for the larger image
 - env `CONFIG_URL` as above, `CHAT=off`, and `ARTHOUSE_HTTP_TOKEN` = the literal text
@@ -196,7 +196,7 @@ holds, with these differences (the address is on port 8080, not 8188):
   `connect` on a local arthouse for this pod: the pod's arthouse already has its ComfyUI
 - a chat of their own instead of an MCP client: `tcpassos/arthouse-chat` runs on their
   computer with Docker and talks to this pod with the same token and an LLM they choose.
-  It needs arthouse v0.21.0 or newer on the pod. Point them to
+  It needs arthouse v0.25.0 or newer on the pod. Point them to
   <https://github.com/tcpassos/arthouse-chat/tree/main/lite>
 
 ## 6. Wait for it, then hand over
